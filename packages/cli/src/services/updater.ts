@@ -57,8 +57,12 @@ const desktopUpdate = () =>
   new UpgradeError({
     title: "LarpCode updates through the desktop app",
     detail:
-      "This CLI was installed with the LarpCode desktop app. Use the app's update prompt, or download and run the latest LarpCode installer.",
-    command: "https://github.com/Tazmyan/LarpCode/releases/latest",
+      process.platform === "linux"
+        ? "This Linux build is managed by the Fedora package or source installer. Rebuild or reinstall from the Linux fork."
+        : "This CLI was installed with the LarpCode desktop app. Use the app's update prompt, or download and run the latest LarpCode installer.",
+    command: process.platform === "linux"
+      ? "https://github.com/BryonHigbee/LarpCode-Linux-Fork"
+      : "https://github.com/Tazmyan/LarpCode/releases/latest",
     retry: "Install the new version, then open a new terminal.",
   })
 
@@ -466,6 +470,7 @@ const make = Effect.gen(function* () {
   const managedMessage = (error: UpgradeError) => `${error.title}. Update it with ${error.command}`
 
   const managed = Effect.fnUntraced(function* (input?: string) {
+    if (desktopDistribution && process.platform === "linux") return desktopUpdate()
     if (!installedOwner) return
     if (input !== undefined && !parseReleaseVersion(input))
       return yield* Effect.fail(new Error(`Invalid version: ${input}`))
@@ -915,7 +920,9 @@ const make = Effect.gen(function* () {
       return {
         type: "unavailable" as const,
         message:
-          "LarpCode updates through the desktop app. Use the app's update prompt, or download the latest installer from the LarpCode releases page.",
+          process.platform === "linux"
+            ? "Update LarpCode by reinstalling the Fedora RPM or rebuilding the Linux fork."
+            : "LarpCode updates through the desktop app. Use the app's update prompt, or download the latest installer from the LarpCode releases page.",
       }
     if (standaloneDistribution) {
       const version = yield* latest()

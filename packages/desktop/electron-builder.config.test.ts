@@ -73,7 +73,7 @@ test.each(channels)("channel identity for $channel", ({ channel, appId }) => {
     expect(fpm).toContainEqual(expect.stringContaining(`/usr/share/metainfo/${appId}.metainfo.xml`))
     expect(
       fpm?.some((entry) => entry.endsWith("opencode-desktop.desktop=/usr/share/applications/opencode-desktop.desktop")),
-    ).toBe(channel === "prod")
+    ).toBe(false)
   }
 
   // Shared Electron binaries must not ship /usr/lib/.build-id links that collide with other Electron RPMs.
@@ -82,12 +82,11 @@ test.each(channels)("channel identity for $channel", ({ channel, appId }) => {
   expect(config.deb?.fpm).not.toContain("--rpm-rpmbuild-define=_build_id_links none")
 })
 
-test("legacy Linux launcher stays hidden", async () => {
-  const desktop = await Bun.file(path.join(import.meta.dirname, "resources/linux/opencode-desktop.desktop")).text()
-  expect(desktop).toContain("Exec=/opt/OpenCode/ai.opencode %U")
-  expect(desktop).toContain("Icon=ai.opencode")
-  expect(desktop).toContain("StartupWMClass=ai.opencode.desktop")
-  expect(desktop).toContain("NoDisplay=true")
+test.each(channels)("RPM uses a distinct LarpCode package for $channel", ({ channel }) => {
+  const config = load(channel, "linux-x64")
+  expect(config.rpm?.packageName).toBe(channel === "prod" ? "larpcode" : `larpcode-${channel}`)
+  expect(config.linux?.target).toContain("rpm")
+  expect(config.linux?.target).toContain("AppImage")
 })
 
 test.each(channels)("macOS bundle for $channel", ({ channel }) => {

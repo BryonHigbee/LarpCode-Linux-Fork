@@ -1,13 +1,20 @@
 # LarpCode
 
-LarpCode is an open-source AI coding app for Windows. It is a community fork of
+LarpCode is an open-source AI coding app. This fork adds a native Fedora Linux build path alongside the original Windows source. It is a community fork of
 [OpenCode](https://github.com/anomalyco/opencode) with a redesigned interface
 and extra tools for working with AI models.
 
 It runs on your own machine. Your files and prompts stay local, except for the
 requests you choose to send to an AI provider.
 
-## Download
+## Fedora Linux (native port)
+
+The Linux fork builds the desktop application as an RPM and optionally an
+AppImage, plus a native CLI. See [Fedora build and installation](docs/FEDORA.md).
+No Wine or Windows installer is required. Fedora builds are currently source
+builds pending native validation.
+
+## Download (upstream Windows)
 
 LarpCode comes in two shapes. Choose one:
 

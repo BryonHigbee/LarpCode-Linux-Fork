@@ -31,7 +31,7 @@ export type Resolved = {
 export type Patch = Partial<Resolved>
 
 export const Defaults: Resolved = {
-  autoRotate: true,
+  autoRotate: process.platform !== "linux",
   autoRotateMaxPerHour: 30,
   freeFallback: true,
   forceTor: false,

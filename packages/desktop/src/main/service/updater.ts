@@ -151,6 +151,8 @@ function notifyRenderer(meta: UpdateMeta): void {
 }
 
 async function tryUpdateCheck(): Promise<void> {
+  // The release manifest describes a Windows Inno Setup executable only.
+  if (process.platform !== "win32") return
   // Already have a downloaded update waiting? Don't re-download; the
   // renderer already has the toast. A newer version would still trigger
   // a fresh download below after we compare.
@@ -183,13 +185,15 @@ export function registerUpdater(): void {
   if (initialTimer) clearTimeout(initialTimer)
   if (pollTimer) clearInterval(pollTimer)
 
-  initialTimer = setTimeout(() => {
-    void tryUpdateCheck().catch(() => undefined)
-  }, POLL_INITIAL_DELAY_MS)
+  if (process.platform === "win32") {
+    initialTimer = setTimeout(() => {
+      void tryUpdateCheck().catch(() => undefined)
+    }, POLL_INITIAL_DELAY_MS)
 
-  pollTimer = setInterval(() => {
-    void tryUpdateCheck().catch(() => undefined)
-  }, POLL_INTERVAL_MS)
+    pollTimer = setInterval(() => {
+      void tryUpdateCheck().catch(() => undefined)
+    }, POLL_INTERVAL_MS)
+  }
 
   ipcMain.handle("larpcode:update-status", async () => {
     if (!currentUpdate) return { ready: false }
@@ -224,6 +228,8 @@ export function registerUpdater(): void {
   ipcMain.handle("larpcode:app-version", async () => app.getVersion())
 
   ipcMain.handle("larpcode:update-install", async () => {
+    if (process.platform !== "win32")
+      return { ok: false, message: "Update using your package manager or rebuild from the fork." }
     if (!currentUpdate) return { ok: false, message: "no update ready" }
     // Guardrails against the silent-failure patterns that let a stuck install
     // read as "nothing happens" from the user's side.

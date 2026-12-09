@@ -53,6 +53,7 @@ export function resolveCliBinary(): string {
           ? "cli-linux-arm64"
           : "cli-linux-x64"
 
+  const archDirs = process.arch === "x64" ? [`${archDir}-baseline`, archDir] : [archDir]
   const bases = [
     appPath,
     path.join(appPath, ".."),
@@ -61,11 +62,13 @@ export function resolveCliBinary(): string {
     path.join(appPath, "..", "..", "..", ".."),
   ]
   for (const base of bases) {
-    for (const n of names) {
-      const c = path.resolve(base, "..", "cli", "dist", archDir, "bin", n)
-      if (existsSync(c)) {
-        console.log("[larpcode-cli-binary] CLI found (dev-tree):", c)
-        return c
+    for (const dir of archDirs) {
+      for (const n of names) {
+        const c = path.resolve(base, "..", "cli", "dist", dir, "bin", n)
+        if (existsSync(c)) {
+          console.log("[larpcode-cli-binary] CLI found (dev-tree):", c)
+          return c
+        }
       }
     }
   }
